@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Macrolino – Macro Recorder for Windows</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Macrolino is a macro recorder for Windows. Record your mouse and keyboard, set the exact delay between every action, and play it back. One small app, with an auto-clicker and dark mode.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d92d20'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--red:#d92d20;--deep:#a81c12;--ink:#24140f;--key:#f7f3ee;--edge:#cfc4b8;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+h1,h2{line-height:1.05;font-weight:800;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,52px)}h2{font-size:clamp(30px,3.6vw,42px)}
+h3{font-size:20px;margin:0 0 4px}p{margin:0;max-width:62ch}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:6px 22px 2px;border:0;border-radius:9px;background:var(--key);color:var(--ink);font:600 17px/1.2 Overpass,"Segoe UI",sans-serif;text-decoration:none;box-shadow:0 5px 0 var(--edge);cursor:pointer}
+.btn:hover{background:#fff}.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge)}
+
+header{background:var(--red);color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;padding:14px max(5vw,16px)}
+nav b{margin-right:auto;font-size:19px}
+nav a{display:inline-flex;align-items:center;min-height:44px}
+header .band{padding-top:clamp(20px,3vw,40px)}
+.lead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 48px;align-items:end;margin-bottom:32px}
+.lead p{font-size:19px;margin-bottom:18px}
+
+.roll{background:var(--deep);border-radius:18px;padding:clamp(14px,2vw,26px);box-shadow:inset 0 3px 0 #8d150c}
+.lane{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:center;height:60px}
+.cap{display:grid;place-items:center;height:44px;padding-top:4px;border-radius:9px;background:var(--key);color:var(--ink);font-weight:600;font-size:16px;box-shadow:0 5px 0 var(--edge);transition:transform .04s,box-shadow .04s}
+.cap.on{transform:translateY(4px);box-shadow:0 1px 0 var(--edge);background:var(--sun)}
+.track{position:relative;height:100%;border-bottom:1px solid #ffffff2e}
+.bar{position:absolute;top:14px;bottom:14px;border-radius:6px;background:var(--key)}
+.bar.on{background:var(--sun)}
+.head{position:absolute;top:0;bottom:-1px;width:2px;background:var(--sun)}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;margin-top:20px}
+.ctl label{font-weight:600}
+input[type=range]{flex:1 1 200px;height:44px;accent-color:var(--sun)}
+input[type=number]{width:104px;height:44px;border:0;border-radius:8px;padding:4px 10px 0;font:600 17px Overpass,"Segoe UI",sans-serif;background:#fff;color:var(--ink)}
+.roll :focus-visible,header :focus-visible{outline-color:#fff}
+
+.edit{background:var(--key)}
+.edit .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:28px 56px;align-items:center}
+.edit h2{margin-bottom:16px}.edit p+p{margin-top:12px}.edit .btn{margin-top:22px;background:#fff}
+.edit img{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 0 0 1px var(--edge),14px 14px 0 var(--red)}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 48px;margin-top:32px}
+.feat div{border-top:3px solid var(--ink);padding-top:14px}
+.how{background:var(--ink);color:#fff}
+.how ol{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 48px}
+.how .cap{width:max-content;padding-inline:20px;margin-bottom:20px}
+.how li p{color:#e6dad3}
+.get{background:var(--red);color:#fff}
+.zip{margin:28px 0 36px}.get h2+p{margin-top:14px}
+.note{border-top:1px solid #ffffff66;padding-top:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 56px}
+footer{background:var(--deep);color:#fff;padding:22px max(5vw,16px);display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
+@media(max-width:800px){.lead,.edit .in,.feat,.how ol,.note{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.lane{grid-template-columns:84px minmax(0,1fr);gap:10px;height:52px}.cap{font-size:14px;height:38px}.how .cap{font-size:16px}nav a:not(:last-child){display:none}.edit img{box-shadow:0 0 0 1px var(--edge),7px 7px 0 var(--red)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cap{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <nav aria-label="Main"><b>Macrolino</b><a href="#edit">Editor</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#download">Download</a></nav>
+  <div class="band"><div class="in">
+    <div class="lead">
+      <h1>Record it once. Set every delay exactly.</h1>
+      <div><p>Macrolino is a macro recorder for Windows. It saves what you do with your mouse and keyboard, then plays it back with the timing you choose.</p>
+      <a class="btn" href="#download">Download for Windows</a></div>
+    </div>
+    <div class="roll">
+      <div id="lanes"></div>
+      <div class="ctl">
+        <button class="btn" id="play" type="button">Play</button>
+        <label for="gap">Delay between actions</label>
+        <input id="gap" type="range" min="0" max="500" step="5" value="100">
+        <span><input id="ms" type="number" min="0" max="500" value="100" aria-label="Delay in milliseconds"> ms</span>
+        <span id="total"></span>
+      </div>
+    </div>
+  </div></div>
+</header>
+<main>
+<section class="band edit" id="edit"><div class="in">
+  <div>
+    <h2>See every action, change any number</h2>
+    <p>Your saved macros sit on the left, and each one opens as a simple table. Double-click a delay, type the milliseconds, and everything after it shifts along.</p>
+    <p>Set one delay for the whole macro, change how long a key is held, add or reorder actions, and undo anything you don't like.</p>
+    <button class="btn" id="look" type="button">Show dark mode</button>
+  </div>
+  <img id="shot" src="library.png" width="1120" height="640" alt="Macrolino with Record, Play and Auto-click buttons on top, saved macros on the left and a table of actions, delays and hold times on the right">
+</div></section>
+<section class="band" id="features"><div class="in">
+  <h2>What else it does</h2>
+  <div class="feat">
+    <div><h3>Play once or on a loop</h3><p>Choose the pause between loops and the playback speed.</p></div>
+    <div><h3>Auto-click</h3><p>Click with the mouse button you pick, at the interval you set.</p></div>
+    <div><h3>Real key holds</h3><p>Hold a key while recording and it repeats when played, like on your keyboard.</p></div>
+    <div><h3>Your own shortcuts</h3><p>Pick the keys that record, play, loop and auto-click. Press one again to stop.</p></div>
+    <div><h3>Light or dark</h3><p>Switch the whole app to dark mode in Options.</p></div>
+    <div><h3>Plain text files</h3><p>Macros are saved in Documents\Macros as readable text you can back up or share. Don't type passwords while recording.</p></div>
+  </div>
+</div></section>
+<section class="band how" id="how"><div class="in">
+  <h2>From recording to replay</h2>
+  <ol>
+    <li><span class="cap">Record</span><h3>Do it once</h3><p>Press Record, do the task, then press the shortcut again to stop.</p></li>
+    <li><span class="cap">Edit</span><h3>Fix the timing</h3><p>The recording opens right away. Set your delays and save it with a name.</p></li>
+    <li><span class="cap">Play</span><h3>Let it run</h3><p>Play it once or on a loop, at the speed you choose.</p></li>
+  </ol>
+</div></section>
+<section class="band get" id="download"><div class="in">
+  <h2>Download Macrolino</h2>
+  <p class="one">One small app that records, edits and plays your macros. Nothing to install.</p>
+  <p class="zip"><a class="btn" href="downloads/Macrolino.zip" download>Download Macrolino (ZIP, 58 KB)</a></p>
+  <div class="note"><p>For 64-bit Windows 10 and 11. Right-click the ZIP, choose Extract All, then open Macrolino from the new folder. It isn't signed, so Windows may show a warning the first time.</p><p>Some online games don't allow macros. Check the rules before you use one there.</p></div>
+</div></section>
+</main>
+<footer><span>Macrolino, a macro recorder for Windows</span><a href="#top">Back to top</a></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const names=['W','Space','Left click','E','Right click'];
+const acts=[[0,500],[1,50],[2,50],[2,50],[3,50],[4,400]]; // lane, hold in ms
+const lanes=$('lanes'),gap=$('gap'),ms=$('ms');
+lanes.innerHTML=names.map(n=>`<div class="lane"><span class="cap">${n}</span><div class="track"></div></div>`).join('');
+const caps=[...lanes.querySelectorAll('.cap')],tracks=[...lanes.querySelectorAll('.track')];
+let bars=[],heads=[],total=0,start=0,raf=0;
+const scale=()=>1100+500*acts.length; // fixed, so a longer delay visibly spreads the bars
+function draw(){
+  let t=0;bars=[];
+  tracks.forEach(x=>x.innerHTML='<i class="head" style="left:0"></i>');
+  for(const [lane,hold] of acts){
+    t+=+gap.value;
+    const el=document.createElement('i');
+    el.className='bar';el.style.left=t/scale()*100+'%';el.style.width=`max(6px,${hold/scale()*100}%)`;
+    tracks[lane].append(el);bars.push({el,lane,from:t,to:t+hold});t+=hold;
+  }
+  total=t;heads=[...lanes.querySelectorAll('.head')];
+  $('total').textContent=(t/1000).toFixed(2)+' s in total';
+}
+function at(t){
+  const on=new Set;
+  for(const b of bars){const hit=t>=b.from&&t<b.to;b.el.classList.toggle('on',hit);if(hit)on.add(b.lane)}
+  caps.forEach((c,i)=>c.classList.toggle('on',on.has(i)));
+  heads.forEach(h=>h.style.left=Math.min(t,total)/scale()*100+'%');
+}
+function stop(){cancelAnimationFrame(raf);raf=0;at(-1);heads.forEach(h=>h.style.left=0);$('play').textContent='Play'}
+function tick(now){const t=now-start;if(t>=total)return stop();at(t);raf=requestAnimationFrame(tick)}
+function play(){start=performance.now();$('play').textContent='Stop';raf=requestAnimationFrame(tick)}
+$('play').onclick=()=>raf?stop():play();
+gap.oninput=()=>{ms.value=gap.value;stop();draw()};
+ms.oninput=()=>{gap.step=1;gap.value=Math.min(500,Math.max(0,+ms.value||0));stop();draw()};
+ms.onchange=()=>ms.value=gap.value;
+$('look').onclick=()=>{const dark=$('look').textContent==='Show dark mode';$('shot').src=dark?'app-dark.png':'library.png';$('look').textContent=dark?'Show light mode':'Show dark mode'};
+document.querySelector('footer a').onclick=e=>{e.preventDefault();scrollTo(0,0)};
+draw();
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)play();
+}
+</script>
+</body>
+</html>
